@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pembayaran & Farmasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 flex items-center justify-center">
+
+    <div class="w-full max-w-sm bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl text-center">
+        <h2 class="text-xl font-bold mb-4">Ringkasan Biaya</h2>
+        <div id="dataTagihan" class="space-y-3 text-left mb-6">
+            </div>
+
+        <div class="border-t border-slate-700 pt-4">
+            <p class="text-sm text-slate-400 mb-2">Scan untuk bayar via M-Banking:</p>
+            <div class="bg-white p-4 rounded-xl inline-block">
+                <div class="w-32 h-32 bg-slate-900 flex items-center justify-center text-white font-bold text-xs">
+                    QRIS CODE<br>SIMULATOR
+                </div>
+            </div>
+        </div>
+
+        <button onclick="alert('Pembayaran terverifikasi!')" class="w-full mt-6 bg-emerald-600 py-3 rounded-xl font-bold hover:bg-emerald-700">
+            Konfirmasi Pembayaran
+        </button>
+    </div>
+
+    <script>
+        async function loadTagihan() {
+            const token = localStorage.getItem('token');
+            const res = await fetch('/api/pasien/tagihan', { headers: { 'Authorization': `Bearer ${token}` }});
+            const data = await res.json();
+            
+            document.getElementById('dataTagihan').innerHTML = `
+                <div class="flex justify-between"><span>Resep:</span> <span class="font-bold">${data.resep}</span></div>
+                <div class="flex justify-between text-lg font-bold text-emerald-400"><span>Total:</span> <span>Rp ${data.total_biaya}</span></div>
+            `;
+        }
+        loadTagihan();
+    </script>
+</body>
+</html>

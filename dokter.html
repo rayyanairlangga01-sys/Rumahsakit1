@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Medis - Staf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen p-6">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-2xl font-bold mb-6">Daftar Pasien Menunggu</h1>
+        
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <table class="w-full text-left">
+                <thead class="bg-slate-800 text-slate-400 text-sm">
+                    <tr>
+                        <th class="p-4">Nama Pasien</th>
+                        <th class="p-4">Keluhan</th>
+                        <th class="p-4">Kategori</th>
+                        <th class="p-4">Tujuan</th>
+                        <th class="p-4">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelPasien">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadPasien() {
+            const token = localStorage.getItem('token');
+            const res = await fetch('/api/dokter/pasien', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const tbody = document.getElementById('tabelPasien');
+            tbody.innerHTML = '';
+
+            data.forEach(p => {
+                tbody.innerHTML += `
+                    <tr class="border-t border-slate-800 hover:bg-slate-800 transition">
+                        <td class="p-4 font-semibold">${p.nama}</td>
+                        <td class="p-4 text-sm text-slate-400">${p.keluhan}</td>
+                        <td class="p-4">
+                            <span class="${p.kategori === 'Gawat Darurat' ? 'bg-red-900 text-red-200' : 'bg-blue-900 text-blue-200'} px-2 py-1 rounded text-xs font-bold">
+                                ${p.kategori}
+                            </span>
+                        </td>
+                        <td class="p-4">${p.tujuan}</td>
+                        <td class="p-4">
+                            <button onclick="selesaikan(${p.id})" class="bg-emerald-600 px-4 py-2 rounded-lg hover:bg-emerald-700 text-xs font-bold">Tangani</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+ // Ubah fungsi selesaikan di dokter.html menjadi seperti ini:
+async function selesaikan(id) {
+    const resep = prompt("Masukkan resep obat:");
+    const harga = prompt("Masukkan total biaya (angka saja):");
+    
+    if(resep && harga) {
+        const token = localStorage.getItem('token');
+        await fetch(`/api/dokter/selesai/${id}`, { 
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify({ resep, total_biaya: harga })
+        });
+        alert("Resep dikirim ke farmasi & pasien!");
+        loadPasien(); 
+    }
+}
+
+// Tambahkan di bagian script <script src="/socket.io/socket.io.js"></script>
+const socket = io();
+
+// Jika ada sinyal 'new_queue' dari server, otomatis reload data
+socket.on('new_queue', () => {
+    console.log("Ada pasien baru nih!");
+    loadPasien(); // Fungsi loadPasien yang sudah kita buat tadi
+});
+
+    </script>
+</body>
+</html>
